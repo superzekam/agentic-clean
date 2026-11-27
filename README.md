@@ -1,75 +1,75 @@
 # agentic-repo-lint
 
-A cleanup audit for repos that coding agents work in. After months of agent work a repo collects things nobody notices: skills that are never invoked, MCP servers that are never called, instruction lines about tools that are gone, the same rule kept in two files, plans from finished work that agents still read as current. This skill has your agent find them and write a report.
+Kodlama ajanlarının çalıştığı depolar için bir temizlik denetimi. Ajanların aylarca çalışmasının ardından depoda kimsenin fark etmediği şeyler birikir: hiç çağrılmayan beceriler, hiç kullanılmayan MCP sunucuları, artık var olmayan araçlara ilişkin talimatlar, iki dosyada tutulan aynı kurallar, tamamlanmış işlerden kalma ve ajanların hâlâ güncelmiş gibi okuduğu planlar. Bu beceri, ajanınızın bunları bulup bir rapor hazırlamasını sağlar.
 
-It is not a security scanner, and it enforces no layout. Every finding says what is there, why it costs you something, and what you could do about it. You decide.
+Bu bir güvenlik tarayıcısı değildir ve herhangi bir düzeni zorunlu kılmaz. Her bulgu, ne olduğunu, size neye mal olduğunu ve bu konuda neler yapabileceğinizi açıklar. Karar sizin.
 
-## A procedure, not a linter
+## Bir linter değil, bir prosedür
 
-The skill is a procedure your agent follows. It says where clutter builds up, what it looks like there and why it matters. There is no bundled script: the agent learns your OS and which agents you use, checks their current documentation when something is unclear, and decides for itself whether a throwaway script is worth writing for your machine.
+Bu beceri, ajanınızın izlediği bir prosedürdür. Dağınıklığın nerede biriktiğini, orada nasıl göründüğünü ve neden önemli olduğunu açıklar. Birlikte sunulan bir betik yoktur: ajan işletim sisteminizi ve kullandığınız ajanları öğrenir, bir şey belirsiz olduğunda güncel belgeleri kontrol eder ve makineniz için tek kullanımlık bir betik yazmaya değip değmeyeceğine kendisi karar verir.
 
-## How a run goes
+## Bir çalıştırma nasıl ilerler?
 
-1. **Orient:** the OS, the agents in use, and where each one keeps instructions, skills, MCP servers, settings, hooks, memory and logs on this machine.
-2. **Inventory:** everything that reaches an agent started in this repo, including the global config it inherits, with what each item costs in context.
-3. **Usage evidence:** from your local session logs, how many sessions used each skill and MCP server, and when last.
-4. **Judge:** which items are clutter, after opening the file behind each one.
-5. **Verify:** a subagent gets the bare claims and tries to refute them. What it refutes is dropped.
-6. **Report:** numbered findings, heaviest first, each marked as affecting this repo or every repo.
+1. **Durumu anlama:** Bu makinedeki işletim sistemi, kullanılan ajanlar ve her birinin talimatları, becerileri, MCP sunucularını, ayarları, kancaları, belleği ve günlükleri nerede tuttuğu belirlenir.
+2. **Envanter:** Bu depoda başlatılan bir ajana ulaşan her şey, devraldığı genel yapılandırma da dâhil olmak üzere, ve her öğenin bağlam maliyeti çıkarılır.
+3. **Kullanım kanıtı:** Yerel oturum günlüklerinizden her beceriyi ve MCP sunucusunu kaç oturumun kullandığı ve en son ne zaman kullanıldığı belirlenir.
+4. **Değerlendirme:** Her öğenin arkasındaki dosya açıldıktan sonra hangi öğelerin gereksiz yük olduğuna karar verilir.
+5. **Doğrulama:** Bir alt ajan, iddiaları olduğu gibi alır ve çürütmeye çalışır. Çürüttüğü bulgular kaldırılır.
+6. **Raporlama:** En ağır bulgular önce gelecek şekilde numaralandırılmış bir rapor hazırlanır; her bulgunun yalnızca bu depoyu mu yoksa tüm depoları mı etkilediği belirtilir.
 
-Nothing is changed during a run. If you then ask for some findings to be applied, the agent does exactly those, with backups.
+Çalıştırma sırasında hiçbir şey değiştirilmez. Daha sonra bazı bulguların uygulanmasını isterseniz ajan yalnızca bunları, yedeklerini alarak uygular.
 
-## What it finds
+## Neleri bulur?
 
-Six kinds of clutter:
+Altı tür gereksiz yük:
 
-| Kind | Example |
+| Tür | Örnek |
 |---|---|
-| **unused** | a plugin whose 14 skills are listed in every session and were never invoked |
-| **misplaced** | a `SKILL.md` in a folder no agent loads; a skill only one of your agents can see |
-| **stale** | instruction lines about a tool you dropped; permission rules for an MCP server that is gone; plan folders from finished work |
-| **duplicate** | `AGENTS.md` and `CLAUDE.md` with separate content; one MCP server configured in four files |
-| **dead** | a hook whose script is gone; a path in `AGENTS.md` that no longer exists |
-| **heavy** | a skill for another stack, loaded into every session of this repo |
+| **kullanılmayan** | 14 becerisi her oturumda listelenen ancak hiç çağrılmamış bir eklenti |
+| **yanlış yerde** | Hiçbir ajanın yüklemediği bir klasördeki `SKILL.md`; ajanlarınızdan yalnızca birinin görebildiği bir beceri |
+| **güncelliğini yitirmiş** | Artık kullanmadığınız bir araçla ilgili talimat satırları; artık bulunmayan bir MCP sunucusuna ait izin kuralları; tamamlanmış işlerden kalma plan klasörleri |
+| **yinelenen** | İçerikleri farklı olan `AGENTS.md` ve `CLAUDE.md`; dört dosyada yapılandırılmış tek bir MCP sunucusu |
+| **işlevsiz** | Betiği artık bulunmayan bir kanca; `AGENTS.md` içinde artık var olmayan bir yol |
+| **ağır** | Bu deponun her oturumuna yüklenen, başka bir teknoloji yığınına ait bir beceri |
 
-The areas it covers: instruction files, memory, skills, MCP servers, settings and permission rules, hooks, subagents and commands, plugins, and what agents left in the repo itself. The full list, with the reason behind each item, is in [`references/where-to-look.md`](skills/agentic-repo-lint/references/where-to-look.md).
+Kapsadığı alanlar: talimat dosyaları, bellek, beceriler, MCP sunucuları, ayarlar ve izin kuralları, kancalar, alt ajanlar ve komutlar, eklentiler ve ajanların deponun içinde bıraktıkları. Her öğenin arkasındaki gerekçeyle birlikte tam liste [`references/where-to-look.md`](skills/agentic-repo-lint/references/where-to-look.md) dosyasındadır.
 
-## Supported agents
+## Desteklenen ajanlar
 
-The reference carries starting points for **Claude Code**, **Codex** and **Antigravity**. For any other agent that supports skills, the procedure still applies: the agent looks up that tool's equivalents in its documentation and says in the report what it could not cover.
+Başvuru belgesi, **Claude Code**, **Codex** ve **Antigravity** için başlangıç noktaları içerir. Beceri desteği olan diğer ajanlar için de prosedür geçerlidir: ajan, belgelerinde ilgili araçların karşılıklarını arar ve raporda neleri kapsayamadığını belirtir.
 
-Usage counts depend on session logs the agent can read. Where there are none, the report says "no evidence" instead of zero.
+Kullanım sayıları, ajanın okuyabildiği oturum günlüklerine bağlıdır. Günlük yoksa rapor sıfır yerine “kanıt yok” der.
 
-## Install
+## Kurulum
 
 ```bash
 npx skills add ozkayas/agentic-repo-lint -g
 ```
 
-To pin a release instead of following `main`, add its tag from the [releases page](https://github.com/ozkayas/agentic-repo-lint/releases):
+`main` dalını izlemek yerine belirli bir sürüme sabitlemek için [sürümler sayfasındaki](https://github.com/ozkayas/agentic-repo-lint/releases) etiketi ekleyin:
 
 ```bash
 npx skills add ozkayas/agentic-repo-lint@<tag> -g
 ```
 
-Then, inside a repo, ask your agent to run it. In Claude Code:
+Ardından bir deponun içindeyken ajanınızdan çalıştırmasını isteyin. Claude Code'da:
 
 ```
 /agentic-repo-lint
 ```
 
-It is user-invoked only (`disable-model-invocation: true`), so it never runs on its own and adds nothing to your context until you call it.
+Yalnızca kullanıcı tarafından çağrılır (`disable-model-invocation: true`); kendi kendine hiç çalışmaz ve siz çağırana kadar bağlamınıza hiçbir şey eklemez.
 
-**Requirements:** an agent that supports skills. Verification works best when the agent can start subagents; without them it re-checks its own findings and says so.
+**Gereksinimler:** becerileri destekleyen bir ajan. Ajan alt ajanlar başlatabildiğinde doğrulama en iyi şekilde çalışır; alt ajanlar yoksa kendi bulgularını yeniden kontrol eder ve bunu belirtir.
 
-## Privacy
+## Gizlilik
 
-Everything runs locally, inside your agent session. The agent reads your repo, your agent config and your session logs. The audit writes nothing outside a temp directory. Secret values are never printed: if a key turns up in a file the agent reads, the report names the file and the key, not the value.
+Her şey, ajan oturumunuzun içinde yerel olarak çalışır. Ajan deponuzu, ajan yapılandırmanızı ve oturum günlüklerinizi okur. Denetim geçici bir dizin dışında hiçbir yere yazmaz. Gizli değerler hiçbir zaman yazdırılmaz: ajanının okuduğu bir dosyada bir anahtar ortaya çıkarsa rapor dosyayı ve anahtarı belirtir, değeri değil.
 
-## Changes
+## Değişiklikler
 
-See [CHANGELOG.md](CHANGELOG.md).
+[CHANGELOG.md](CHANGELOG.md) dosyasına bakın.
 
-## License
+## Lisans
 
 [MIT](LICENSE)
